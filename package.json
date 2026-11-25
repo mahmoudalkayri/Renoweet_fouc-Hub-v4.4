@@ -7,6 +7,6 @@
     "test:customers": "node tests/customer-editor-dom.test.mjs",
     "test:save-leave": "node tests/save-leave-warning-dom.test.mjs",
     "test:quotation": "node tests/quote-pagination-groups-dom.test.mjs",
-    "test:progress": "node tests/progress-os-integration-dom.test.mjs"
+    "test:progress": "node tests/progress-os-integration-dom.test.mjs && node tests/progress-pdf-images-dom.test.mjs"
   }
 }

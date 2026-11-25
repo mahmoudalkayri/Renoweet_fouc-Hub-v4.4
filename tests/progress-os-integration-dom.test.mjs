@@ -8,7 +8,7 @@ Object.defineProperty(app,'indexedDB',{value:idb});Object.defineProperty(app,'cr
 const html=read('Renoweet-Progress-Reports.html'),inline=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
 doc.write(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g,tag=>/type="(?:application\/json|application\/octet-stream|text\/plain)"/.test(tag)?tag:''));
 const run=code=>vm.runInContext(code,app);
-for(const file of ['renoweet-project-references.js','renoweet-os-project-bridge-v1.js','renoweet-os-vat-engine-v1.js','renoweet-estimate-outline.js','renoweet-progress-os.js','renoweet-progress-drive.js','renoweet-progress-drive-ui.js','renoweet-progress-schedule.js','renoweet-progress-schedule-ui.js','renoweet-progress-gantt.js'])run(read(file));
+for(const file of ['renoweet-project-references.js','renoweet-os-project-bridge-v1.js','renoweet-os-vat-engine-v1.js','renoweet-estimate-outline.js','renoweet-progress-os.js','renoweet-progress-drive.js','renoweet-progress-drive-ui.js','renoweet-progress-schedule.js','renoweet-progress-schedule-ui.js','renoweet-progress-gantt.js','renoweet-progress-pdf.js'])run(read(file));
 const OS=app.RenoweetProgressOS;
 await assert.rejects(OS.read(),/Unlock/);
 const salt='test-salt',pin='1234',hash=Buffer.from(await webcrypto.subtle.digest('SHA-256',new TextEncoder().encode(salt+'|'+pin))).toString('hex');
@@ -305,4 +305,45 @@ assert.deepEqual(materialRestored.schedule.milestones,materialProject().schedule
 assert.deepEqual(materialRestored.schedule.links,materialProject().schedule.links);
 console.log('Material deliveries passed: per-activity shortcut, zero/positive/negative workday lag, shared delivery rescheduling, duplicate guard, report/baseline snapshots, BOQ preservation and Drive persistence.');
 console.log('Progress Reports integration passed: OS PIN, current active projects, grouped estimate references and VAT, live refresh and dirty-cache priority, weighted progress, saved report snapshots and persistence, updated draft matching, archived history, no duplicate projects, copy percentage, OS invoice deep link, schedule controls and loop checks, original/revised baselines, report forecast snapshot, custom workweeks, WBS and payment milestones, optional schedules/baselines/charts, chart pagination, invalid-actual fallback, explicit PDF chart choice, project-first filenames, calendar exceptions, forecast policy and handover controls, frozen report data, and verified Drive persistence.');
+// The actual Download PDF action uses fitted clone images and leaves report data intact.
+const exportReport=copy(published),dataImage='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+exportReport.photos=['landscape','portrait','square','panorama'].map((label,i)=>({id:'photo-'+i,data:dataImage,description:label,activityName:'Test activity',progress:50,date:'2026-11-16'}));
+app.HTMLImageElement.prototype.decode=async()=>{};
+await P.preview(exportReport);
+const shape=img=>img.alt==='portrait'?[900,1600]:img.alt==='square'?[1000,1000]:img.alt==='panorama'?[2000,400]:[1600,900];
+const size=img=>{const [width,height]=shape(img);Object.defineProperties(img,{naturalWidth:{configurable:true,value:width},naturalHeight:{configurable:true,value:height}});img.decode=async()=>{};img.getBoundingClientRect=()=>({width:310,height:204})};
+for(const img of doc.querySelectorAll('#printArea img'))size(img);
+const beforeExport=el('#printArea').outerHTML,savedState=copy(P.getState()),pageCount=doc.querySelectorAll('#printArea .report-page').length;
+let capturedPages=0,capturedPhotos=0,pdfPages=1,imagesAdded=0,downloaded='';
+app.loadUMD=async()=>{};
+app.URL.createObjectURL=()=> 'blob:report-test';
+app.URL.revokeObjectURL=()=>{};
+app.HTMLAnchorElement.prototype.click=function(){downloaded=this.download};
+app.html2canvas=async(page,options)=>{
+ assert.equal(options.scale,2);
+ const cloned=new Window({url:'https://renoweet.test',settings}),clonedDoc=cloned.document;
+ clonedDoc.body.innerHTML='<div class="preview-shell"><div id="printArea">'+page.outerHTML+'</div></div>';
+ const count=clonedDoc.querySelectorAll('.photo-image').length;
+ for(const img of clonedDoc.querySelectorAll('img'))size(img);
+ await options.onclone(clonedDoc);
+ for(const frame of clonedDoc.querySelectorAll('.photo-image')){
+  const img=frame.querySelector('img'),[width,height]=shape(img);
+  assert.equal(frame.dataset.pdfImageFrame,'true');
+  assert(Math.abs(parseFloat(img.style.width)/parseFloat(img.style.height)-width/height)<1e-8);
+  capturedPhotos++;
+ }
+ assert.equal(clonedDoc.querySelectorAll('.photo-image').length,count);capturedPages++;
+ await cloned.happyDOM.close();
+ return {toDataURL:()=>dataImage,width:1588,height:2246};
+};
+app.jspdf={jsPDF:class{
+ addPage(){pdfPages++}addImage(data,format,x,y,width,height){assert.deepEqual([x,y,width,height],[0,0,210,297]);imagesAdded++}
+ setProperties(props){assert.equal(props.subject,exportReport.meta.quoteNumber)}
+ output(){return new app.Blob(['test-pdf'],{type:'application/pdf'})}
+}};
+await P.makePDF();assert.equal(downloaded,P.reportFilename(exportReport));
+assert.equal(capturedPages,pageCount);assert.equal(pdfPages,pageCount);assert.equal(imagesAdded,pageCount);assert.equal(capturedPhotos,4);
+assert.equal(el('#printArea').outerHTML,beforeExport);assert.deepEqual(P.getState(),savedState);
+assert(!doc.querySelector('#busy'));assert(!doc.querySelector('#printArea [data-pdf-image-frame]'));
+console.log('Download PDF action passed: fitted export clones, unchanged preview/source photos and saved data, all pages, A4 sizing and project/report filename.');
 await app.happyDOM.close();

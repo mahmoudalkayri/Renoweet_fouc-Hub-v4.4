@@ -1,3 +1,13 @@
+# PDF photo proportions and home cleanup — 25 November 2026 · v4.4.4.71
+
+**Download PDF** now fits each photo and company logo inside its existing frame using explicit proportional dimensions. Landscape, portrait, square and panoramic images stay centered with the full image visible. The PDF conversion works on a separate document: original photos, the preview and saved report data are not rewritten. An image that fails to load stops the export with a message rather than silently producing a broken page. Open a saved report and download it again to use the fix, provided its photos have not been cleared.
+
+The home page no longer shows the fixed **Storage box · €124/month** reminder or the completed **2026 Q3 legacy migration** section. Today's focus uses the available width. Expense records and goals are unchanged; the legacy import tool stays in the package for recovery.
+
+Validation: 33 regression suites and eight interface suites passed, including portrait/landscape containment, captions and logo, original-photo preservation, the Download PDF action, complete page count, A4 sizing and filenames. A synthetic image-fitting PDF was rendered and visually checked. Full browser rendering of the report export was unavailable.
+
+---
+
 # Material deliveries in the schedule — 15 November 2026 · v4.4.4.70
 
 In **Progress Reports → Schedule**, click **Materials** next to an activity. Create a delivery with its expected on-site date or choose an existing milestone. This creates a finish-to-start relationship in the existing schedule. Zero lag allows work to start on the delivery workday, positive lag adds project workdays, and negative lag allows work to start before delivery. If only the finishing work needs the materials, link the finishing activity separately.
