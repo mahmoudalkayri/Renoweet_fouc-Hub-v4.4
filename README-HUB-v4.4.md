@@ -1,3 +1,17 @@
+# Credit invoices and actual refunds — 27 November 2026 · v4.4.4.72
+
+In **Bookkeeping → Sales**, choose **Create credit** beside an original invoice or **+ Credit invoice** in the credit register. Enter the actual settlement/credit date, reason and amount including VAT. Choose all original VAT groups proportionally, or a specific affected group. The preview shows the resulting customer balance and refund due. Issuing creates a numbered credit such as **CR2026-001**, with the original invoice reference, negative document totals and original VAT allocation. The original invoice remains in the ledger.
+
+**Existing credits:** use **View / prepare credit PDF** in the credit ledger, or **Prepare document** in the current-quarter credit register. This adds the document to the existing credit without deducting it again. Reopening a prepared credit does not assign another number or change its saved document details. Credit PDFs use **Creditfactuur-CR2026-001.pdf** and the established Print / PDF and Send workflow.
+
+**Refunds:** a credit is not a cash payment. If the customer already paid, use **Record refund** only when money is actually returned. It creates a dated negative customer-payment entry linked to that credit, with bank reference and method. The cash report shows refunds as cash out; net customer receipts remain available. Edit or remove a mistaken refund from the cash ledger. Refunds are capped at the amount actually owed back and are never inferred from an unpaid invoice.
+
+Fully credited unpaid invoices display **Credited** rather than **Paid**. The false missing-payment warning caused by full crediting is suppressed; genuine payment-ledger errors remain visible. A genuine overpayment caused by a credit displays **Refund due**. A later refund does not overwrite the original receipt date. Credits use their own period and respect closed-period and read-only guards. Sales and income decrease on the credit date; VAT follows the selected accounting basis, so an unpaid invoice under cash basis does not generate a VAT reclaim.
+
+Validation: 34 regression suites and nine interface suites passed. Cases cover full and partial settlement, selected and mixed VAT groups, residual cents, original vs credit quarters, credit numbering and reserved numbers, archived receivables, existing-credit documents without duplication, refunds, stale editors, closed-period/read-only guards, and credit PDF/share routing. Full browser PDF rendering was unavailable.
+
+---
+
 # PDF photo proportions and home cleanup — 25 November 2026 · v4.4.4.71
 
 **Download PDF** now fits each photo and company logo inside its existing frame using explicit proportional dimensions. Landscape, portrait, square and panoramic images stay centered with the full image visible. The PDF conversion works on a separate document: original photos, the preview and saved report data are not rewritten. An image that fails to load stops the export with a message rather than silently producing a broken page. Open a saved report and download it again to use the fix, provided its photos have not been cleared.

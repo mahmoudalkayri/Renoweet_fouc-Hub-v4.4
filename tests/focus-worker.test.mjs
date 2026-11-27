@@ -23,4 +23,8 @@ for(const [asset,pattern] of [['Renoweet-Progress-Reports.html',/In-progress pro
  const response=await worker.fetch(new Request('https://focus.test/'+asset),{DB});
  assert.equal(response.status,200);assert.match(await response.text(),pattern);
 }
+for(const asset of ['renoweet-credit-notes.js','renoweet-credit-notes-ui.js']){
+ const response=await worker.fetch(new Request('https://focus.test/'+asset),{DB});
+ assert.equal(response.status,200);assert.match(await response.text(),/RenoweetCreditNotes/);
+}
 console.log("Focus Hub Worker API and Progress Reports asset checks passed.");
